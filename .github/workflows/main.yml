@@ -1,13 +1,24 @@
 name: github/workflows/build.yml
 on: [push, workflow_dispatch]
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake -B build
       - run: cmake --build build --config Release --parallel
       - uses: actions/upload-artifact@v4
         with:
           name: RefDeck-Windows
           path: build/RefDeck_artefacts/Release/
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+      - run: cmake --build build --config Release --parallel
+      - run: tar -czf RefDeck-macOS.tar.gz -C build/RefDeck_artefacts/Release .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RefDeck-macOS
+          path: RefDeck-macOS.tar.gz
